@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وحش الذرة</title>
+<script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image-aframe.prod.js"></script>
+<style>
+body{margin:0;overflow:hidden}
+#tip{position:fixed;bottom:12px;left:0;right:0;z-index:10;text-align:center;color:#fff;font:18px sans-serif;text-shadow:0 0 6px #000}
+</style>
+</head>
+<body>
+<div id="tip">وجّه الكاميرا على الكارطة</div>
+<a-scene mindar-image="imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/examples/image-tracking/assets/card-example/card.mind" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-entity id="target" mindar-image-target="targetIndex: 0">
+    <a-entity id="world" rotation="90 0 0" scale="0.01 0.01 0.01">
+      <a-entity id="monster"
+        animation="property: position; from: 0 0 0; to: 0 0.06 0; dir: alternate; loop: true; dur: 700">
+        <a-sphere class="glow" position="0 0.32 0" radius="0.16"></a-sphere>
+        <a-sphere class="glow" position="0 0.55 0" radius="0.12"></a-sphere>
+        <a-sphere position="-0.045 0.57 0.11" radius="0.022" color="#3a2a00"></a-sphere>
+        <a-sphere position="0.045 0.57 0.11" radius="0.022" color="#3a2a00"></a-sphere>
+        <a-cone class="corn" position="0 0.74 0" radius-bottom="0.05" radius-top="0.01" height="0.2"></a-cone>
+        <a-cone class="corn" position="-0.11 0.69 0" rotation="0 0 45" radius-bottom="0.045" radius-top="0.01" height="0.18"></a-cone>
+        <a-cone class="corn" position="0.11 0.69 0" rotation="0 0 -45" radius-bottom="0.045" radius-top="0.01" height="0.18"></a-cone>
+        <a-cylinder class="glow" position="-0.22 0.36 0" rotation="0 0 70" radius="0.025" height="0.28"></a-cylinder>
+        <a-cylinder class="glow" position="0.22 0.36 0" rotation="0 0 -70" radius="0.025" height="0.28"></a-cylinder>
+        <a-cylinder class="glow" position="-0.08 0.1 0" rotation="0 0 -15" radius="0.028" height="0.22"></a-cylinder>
+        <a-cylinder class="glow" position="0.08 0.1 0" rotation="0 0 15" radius="0.028" height="0.22"></a-cylinder>
+      </a-entity>
+      <a-entity position="0.42 0 -0.2">
+        <a-box position="0 0.09 0" width="0.24" height="0.18" depth="0.2" color="#8a3b12" opacity="0.85"></a-box>
+        <a-cone position="0 0.24 0" rotation="0 45 0" radius-bottom="0.2" radius-top="0" height="0.13" segments-radial="4" color="#c2561c" opacity="0.85"></a-cone>
+      </a-entity>
+    </a-entity>
+  </a-entity>
+</a-scene>
+<script>
+const world = document.getElementById('world');
+const add = (parent, tag, attrs) => {
+  const el = document.createElement(tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  parent.appendChild(el);
+};
+document.querySelectorAll('.glow').forEach(e => e.setAttribute('material', 'shader: flat; color: #ffee33; transparent: true; opacity: 0.65'));
+document.querySelectorAll('.corn').forEach(e => e.setAttribute('material', 'shader: flat; color: #ffb000; transparent: true; opacity: 0.85'));
+for (let i = 0; i < 28; i++) {
+  const a = i * 2.4, r = 0.3 + (i % 4) * 0.07;
+  add(world, 'a-cone', {
+    position: `${Math.cos(a) * r} 0.08 ${Math.sin(a) * r * 0.6}`,
+    'radius-bottom': 0.018, 'radius-top': 0, height: 0.16,
+    material: 'shader: flat; color: #e6ff3a; transparent: true; opacity: 0.7'
+  });
+}
+const tip = document.getElementById('tip');
+const target = document.getElementById('target');
+target.addEventListener('targetFound', () => {
+  tip.textContent = 'خرج وحش الذرة!';
+  world.removeAttribute('animation__grow');
+  world.setAttribute('animation__grow', 'property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 900; easing: easeOutBack');
+});
+target.addEventListener('targetLost', () => tip.textContent = 'وجّه الكاميرا على الكارطة');
+</script>
+</body>
+</html>
